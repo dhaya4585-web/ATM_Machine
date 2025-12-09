@@ -1,0 +1,387 @@
+                                                         /*MAIN CLASS
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package bank_system;
+
+import java.sql.SQLException;
+
+/**
+ *
+ * @author dhaya
+ */
+public class Bank_System {
+
+    /**
+     * @param args the command line arguments
+     * @throws java.lang.ClassNotFoundException
+     * @throws java.sql.SQLException
+     */
+    public static void main(String[] args) throws ClassNotFoundException, SQLException 
+    {
+        controller co=new controller();
+        co.Sercall();
+    }
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package bank_system;
+
+import java.sql.SQLException;
+_________________________________________________________________________________
+                      /**CONTROLLER CLASS CREATE OBJ FOR SERIVES CLASS
+ ________________________________________________________________________________*
+ * @author dhaya
+ */
+public class controller 
+{
+    public void Sercall() throws ClassNotFoundException, SQLException
+    {
+        Serives se=new Serives();
+        se.bank();
+    }
+}
+_________________________________________________________________________________
+                           /*SERIVES CLASS FOR BUISSENS CALCLUATION
+_________________________________________________________________________________
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package bank_system;
+
+import java.sql.SQLException;
+import java.util.Scanner;
+
+/**
+ *
+ * @author dhaya
+ */
+public class Serives
+{
+    Scanner sc=new Scanner(System.in);
+    long acc_no=1000000000000000l;
+    long acc=100000000000000l;
+   
+   
+    public void bank() throws ClassNotFoundException, SQLException
+    {
+        DAO da=new DAO();
+        model mo=new model();
+        int choice = 0;
+        do
+        {
+            System.out.println("1.Create new Account");
+            System.out.println("2.Amount Deposit");
+            System.out.println("3.Amount Withdraw");
+            System.out.println("4.View the account transcation history");
+            System.out.println("5.Pin change");
+            System.out.println("6.Account Delete(*NOTE ONLY ADMIN CAN USE*)");
+            System.out.println("7.Account Detalies(*NOTE ONLY ADMIN CAN USE*)");
+            System.out.println("8.Exit");
+            System.out.println("Enter your choice");
+            choice=sc.nextInt();
+        
+        
+            if(choice==1)
+            {
+                System.out.println("Enter the new Account number");
+                long na=sc.nextLong();
+                
+                while(!(acc_no >=na && acc <=na))
+                {
+                  System.out.println("Account number should be 15-digit");
+                  na=sc.nextLong();
+                }
+                sc.nextLine();
+                System.out.println("Enter the name:");
+                String name=sc.nextLine();
+                System.out.println("Enter the pin(4 digit)");
+                int pin=sc.nextInt();
+                while(!( pin>=1000 && pin<=9999))
+                {
+                    System.out.println("U must enter the pin in 4-digit");
+                    pin=sc.nextInt();
+                }
+                System.out.println("Enter the minimum balance(1000)");
+                long bal=sc.nextLong();
+                while(!(bal>=1000))
+                {
+                    System.out.println("Minimum balance must 1000");
+                    bal=sc.nextLong();
+                }
+                 mo.setAcc_no(na);
+                 mo.setAcc_holder(name);
+                 mo.setAcc_pin(pin);
+                 mo.setBalance(bal);
+                 int res=da.createAcc(mo);
+                 if(res>0)
+                 {
+                    System.out.println("______________________________________________________________________________________");
+                    System.out.println("Account successfully created"+" "+name);
+                    System.out.println("Thanks for create account in our bank");
+                    System.out.println("_____________________________________________________________________________________");
+                 }
+                 else
+                 {
+                     System.out.println("Something went worng");
+                 }
+            }
+            else if(choice==2)
+            {
+                
+                System.out.println("Enter the Account number");
+                long na=sc.nextLong();
+                
+                while(!(acc_no >=na && acc <=na))
+                {
+                  System.out.println("Account number should be 15-digit");
+                  na=sc.nextLong();
+                }
+                
+                
+                System.out.println("Enter the amount to deposit");
+                long de=sc.nextLong();
+                mo.setAcc_no(na);
+                mo.setBalance(de);
+                int res=da.deposit(mo);
+                if(res>0)
+                {
+                    System.out.println("Amount successfully deposited");
+                }
+                else 
+                {   
+                   while(res<=0)
+                   {
+                        System.out.println("invaild account number");
+                        na=sc.nextLong();
+                        break;
+                   }
+                }
+                
+            }
+            else if(choice==3)
+            {
+                System.out.println("Enter the Account number");
+                long na=sc.nextLong();
+               
+                    while(!(acc_no >=na && acc <=na))
+                    {
+                      System.out.println("Enter the Correct Account number ");
+                      na=sc.nextLong();
+                    }
+                    System.out.println("Enter the pin(4 digit)");
+                    int pin=sc.nextInt();
+                    while(!( pin>=1000 && pin<=9999))
+                    {
+                        System.out.println("U must enter the pin in 4-digit");
+                        pin=sc.nextInt();
+                    } 
+                    System.out.println("Enter the amount to withdraw");
+                    long wi=sc.nextLong();
+                    while(wi%100!=0)
+                    {
+                        System.out.println("Enter invalid amount(* amount not be 101,1001,5001 ect..)");
+                        wi=sc.nextLong();
+                    }
+                    mo.setAcc_no(na);
+                    mo.setAcc_pin(pin);
+                    mo.setBalance(wi);
+                    
+                    int res=da.withdraw(mo);
+                    if(res>0)
+                    {
+                        System.out.println("Amount has been withdraw :"+wi+"from "+na);
+                    }
+                    else 
+                    {   
+                        System.out.println("something went worng");
+                    }
+            }
+            else if(choice==4)
+            {
+              System.out.println("Enter the Account number");
+              long na=sc.nextLong();
+              while(!(acc_no >=na && acc <=na))
+              {
+                System.out.println("Enter the Correct Account number ");
+                na=sc.nextLong();
+              }
+              mo.setAcc_no(na);
+              da.view(mo);
+             
+             
+            }
+        }while(choice!=9);
+        
+    }
+}    
+}/*_____________________________________________________________________________
+                             CONNECTION FOR CONNECTING DATABASE
+_______________________________________________________________________________
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package bank_system;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+/**
+ *
+ * @author dhaya
+ */
+public class DAO
+{
+    
+      public int createAcc(model mo) throws ClassNotFoundException, SQLException
+      {
+       Class.forName("org.postgresql.Driver");
+       Connection con=DriverManager.getConnection("jdbc:postgresql://localhost:5432/pg_atm", "postgres", "dhaya");
+  
+
+           String query=("insert into pgBank values(?,?,?,?)");
+           PreparedStatement ps=con.prepareStatement(query);
+           ps.setLong(1, mo.getAcc_no());
+           ps.setString(2, mo.getAcc_holder());
+           ps.setInt(3, mo.getAcc_pin());
+           ps.setLong(4, mo.getBalance());
+           return ps.executeUpdate();
+
+        }
+        public int deposit(model mo) throws SQLException, ClassNotFoundException
+        {
+            Class.forName("org.postgresql.Driver");
+            Connection con=DriverManager.getConnection("jdbc:postgresql://localhost:5432/pg_atm", "postgres", "dhaya");
+  
+
+           String query="update pgbank set balance=balance + ? where acc_no =?  ";
+           PreparedStatement ps=con.prepareStatement(query);
+           ps.setLong(1, mo.getBalance());
+           ps.setLong(2, mo.getAcc_no());
+           int row= ps.executeUpdate();
+           if ( row> 0)
+           {
+                String insertQuery = "INSERT INTO viwe (acc_no, deposit,deposited_date) VALUES (?,?, CURRENT_DATE)";
+                PreparedStatement ps2 = con.prepareStatement(insertQuery);
+                ps2.setLong(1, mo.getAcc_no());
+                ps2.setLong(2, mo.getBalance());  
+                ps2.executeUpdate();
+              
+            }
+            
+           
+           return ps.executeUpdate();
+        }
+        public int withdraw(model mo) throws ClassNotFoundException, SQLException
+        {
+            Class.forName("org.postgresql.Driver");
+            Connection con=DriverManager.getConnection("jdbc:postgresql://localhost:5432/pg_atm", "postgres", "dhaya");
+  
+
+           String query="update pgbank set balance=balance - ? where acc_no =? AND acc_pin=? ";
+           PreparedStatement ps=con.prepareStatement(query);
+           ps.setLong(1, mo.getBalance());
+           ps.setLong(2, mo.getAcc_no());
+           ps.setInt(3, mo.getAcc_pin());
+           int row= ps.executeUpdate();
+           
+            if ( row> 0)
+            {
+                String insertQuery = "INSERT INTO viwe (acc_no, withdraw, withdraw_date) VALUES (?,?, CURRENT_DATE)";
+                PreparedStatement ps2 = con.prepareStatement(insertQuery);
+                ps2.setLong(1, mo.getAcc_no());
+                ps2.setLong(2, mo.getBalance());  
+                ps2.executeUpdate();
+              
+            }
+            return ps.executeUpdate();
+        }
+         public void view(model mo) throws ClassNotFoundException, SQLException
+        {
+            Class.forName("org.postgresql.Driver");
+            Connection con=DriverManager.getConnection("jdbc:postgresql://localhost:5432/pg_atm", "postgres", "dhaya");
+  
+
+           String query="select * from viwe where acc_no=?";
+           PreparedStatement ps=con.prepareStatement(query);
+           ps.setLong(1, mo.getAcc_no());
+           ResultSet rs=ps.executeQuery();
+           while(rs.next())
+           {
+               System.out.println("Account Number"+" "+rs.getLong("acc_no")+" "+
+                                  "Deposited amount"+" "+rs.getLong("deposit")+" "+
+                                  "Deposited Date"+" "+rs.getDate("deposited_date")+" "+
+                                  "Withdarw amount"+" "+rs.getLong("withdraw")+" "+
+                                   "Withdraw Date"+" "+rs.getDate("withdraw_date"));
+                                  
+           }
+           
+          
+        }
+
+  
+}
+/*_______________________________________________________________________________
+                                   MODEL FOR ALL VARIABLE TO PRIVATE USING POJO CLS
+________________________________________________________________________________
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package bank_system;
+
+/**
+ *
+ * @author dhaya
+ */
+public class model
+{
+    private long acc_no;
+    private String acc_holder;
+    private int acc_pin;
+    private long balance;
+
+    public long getAcc_no() {
+        return acc_no;
+    }
+
+    public void setAcc_no(long acc_no) {
+        this.acc_no = acc_no;
+    }
+
+    public String getAcc_holder() {
+        return acc_holder;
+    }
+
+    public void setAcc_holder(String acc_holder) {
+        this.acc_holder = acc_holder;
+    }
+
+    public int getAcc_pin() {
+        return acc_pin;
+    }
+
+    public void setAcc_pin(int acc_pin) {
+        this.acc_pin = acc_pin;
+    }
+
+    public long getBalance() {
+        return balance;
+    }
+
+    public void setBalance(long balance) {
+        this.balance = balance;
+    }
+}
+
+  
+    
+
